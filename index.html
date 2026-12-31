@@ -1510,6 +1510,8 @@ const PALETTE = {
   'N': '#16697a', // viền xanh ngọc đậm tờ 500k VND
   'A': '#48bfe3', // nền xanh lơ polymer tờ 500k VND
   'Q': '#2d6a4f', // vỏ bơ xanh đậm
+  'U': '#d6e2ec', // bóng giấy gói trắng
+  'I': '#29b6f6', // hoa ly xanh dương rực
 };
 
 const SPRITES = {
@@ -1632,6 +1634,19 @@ const SPRITES = {
     '...LLTTLL...',
     '....TRRT....',
     '....TTTT....'
+  ],
+  // Bó hoa ly & cẩm chướng xanh-trắng gói giấy trắng nơ xanh pastel (ghế đá công viên)
+  bouquetBlue: [
+    'W..E..E..W',
+    'WW.EWWC.WW',
+    'WCAIIWICAW',
+    'WWIAIYIAWW',
+    'UWWAWICWWU',
+    '.UWWAAWWU.',
+    '..UWWWWU..',
+    '..CCCCCC..',
+    '.C.UWWU.C.',
+    '.C.UWWU.C.'
   ],
   // Bác Gấu nhân viên bán vé Sở Thú đội mũ kiểm lâm
   zooKeeper: [
@@ -3183,7 +3198,7 @@ function drawScene() {
   // Boyfriend on Park Bench (sits as "???" until JK approaches, then stands up as "TrùnPhùn")
   if (!boyRevealed) {
     drawSprite(ctx, SPRITES.boySit, BENCH_X + 24, GROUND_Y - 24, 2, true);
-    drawSprite(ctx, SPRITES.bouquet, BENCH_X + 12, GROUND_Y - 18, 2);
+    drawSprite(ctx, SPRITES.bouquetBlue, BENCH_X + 10, GROUND_Y - 22, 2);
     drawNameTag(ctx, '???', BENCH_X + 34, GROUND_Y - 28, 'rgba(30, 22, 48, 0.85)', '#d8c8f0', 'rgba(200, 180, 240, 0.6)');
   } else {
     // Vẽ dư ảnh (afterimages) phía sau TrùnPhùn khi thơm nhanh / siêu cấp pro / lao tới
@@ -3291,7 +3306,7 @@ function drawScene() {
     drawSprite(ctx, boySprite, -10, -26, 2, boyFlip);
     ctx.restore();
     if (showBouquet) {
-      drawSprite(ctx, SPRITES.bouquet, BENCH_X + 10, GROUND_Y - 18, 2);
+      drawSprite(ctx, SPRITES.bouquetBlue, BENCH_X + 8, GROUND_Y - 22, 2);
     }
     drawNameTag(ctx, STORY_CONFIG.boyName, boyX + 10, boyY - 4, 'rgba(28, 18, 42, 0.88)', '#ffd580', 'rgba(255, 213, 128, 0.8)');
   }
