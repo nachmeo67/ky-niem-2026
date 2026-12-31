@@ -1801,6 +1801,15 @@ const SPRITES = {
     'GGGRGG',
     'GGGGGG'
   ],
+  redEnvelope: [
+    'RRRRRRR',
+    'RGGGGGR',
+    'RRGRGRR',
+    'RRRGRRR',
+    'RRRRRRR',
+    'RRGGGRR',
+    'RRRRRRR'
+  ],
   heart: [
     '.RR.RR.',
     'RRRRRRR',
@@ -4759,8 +4768,10 @@ let futureState = {
   phase: 'walk_parents', // walk_parents | parents | walk_car | car | walk_home | home | done
   timer: 0,
   bills: [],
+  hearts: [],
   confetti: [],
   popups: [],
+  parentsGifted: false,
   carBought: false,
   homeBought: false
 };
@@ -4817,8 +4828,10 @@ function startFuture2027() {
     phase: 'walk_parents',
     timer: 0,
     bills: [],
+    hearts: [],
     confetti: [],
     popups: [],
+    parentsGifted: false,
     carBought: false,
     homeBought: false
   };
@@ -4834,19 +4847,39 @@ function updateFuture2027() {
 
   if (fs.phase === 'walk_parents') {
     fs.x += walkSpeed;
-    if (fs.x >= 385) {
-      fs.x = 385;
+    if (fs.x >= 408) {
+      fs.x = 408;
       fs.phase = 'parents';
       fs.timer = 0;
-      AudioEngine.coin();
-      addFuturePopup(405, GROUND_Y - 46, 'Con biếu bố mẹ nè!!', '#72efdd');
+      AudioEngine.item();
+      addFuturePopup(432, GROUND_Y - 48, 'Con biếu bố mẹ nè!!', '#72efdd');
     }
   } else if (fs.phase === 'parents') {
-    if (fs.timer <= 125 && fs.timer % 6 === 0) {
-      spawnFutureBill(fs.x + 18, GROUND_Y - 16, 470 + (Math.random() - 0.5) * 32, GROUND_Y - 22);
-      if (fs.timer % 18 === 0) AudioEngine.coin();
+    if (fs.timer === 45) {
+      fs.parentsGifted = true;
+      AudioEngine.clear();
+      for (let i = 0; i < 6; i++) {
+        fs.hearts.push({
+          x: 455 + Math.random() * 40,
+          y: GROUND_Y - 26 - Math.random() * 8,
+          vy: 0.45 + Math.random() * 0.25,
+          phase: Math.random() * Math.PI * 2,
+          life: 65 + Math.floor(Math.random() * 25)
+        });
+      }
     }
-    if (fs.timer >= 175) {
+    if (fs.timer >= 45 && fs.timer <= 135 && fs.timer % 20 === 0) {
+      for (let i = 0; i < 2; i++) {
+        fs.hearts.push({
+          x: 448 + Math.random() * 52,
+          y: GROUND_Y - 24 - Math.random() * 6,
+          vy: 0.42 + Math.random() * 0.2,
+          phase: Math.random() * Math.PI * 2,
+          life: 60 + Math.floor(Math.random() * 20)
+        });
+      }
+    }
+    if (fs.timer >= 165) {
       fs.phase = 'walk_car';
       fs.timer = 0;
     }
@@ -4913,6 +4946,13 @@ function updateFuture2027() {
     const b = fs.bills[i];
     b.x += b.vx; b.y += b.vy; b.vy += 0.11; b.life--;
     if (b.life <= 0) fs.bills.splice(i, 1);
+  }
+  for (let i = fs.hearts.length - 1; i >= 0; i--) {
+    const h = fs.hearts[i];
+    h.y -= h.vy;
+    h.x += Math.sin(tick * 0.08 + h.phase) * 0.25;
+    h.life--;
+    if (h.life <= 0) fs.hearts.splice(i, 1);
   }
   for (let i = fs.confetti.length - 1; i >= 0; i--) {
     const c = fs.confetti[i];
@@ -5082,6 +5122,18 @@ function drawFuture2027Scene() {
   drawNameTag(ctx, 'Bố', 466, GROUND_Y - 28 - parentHop, 'rgba(30, 50, 75, 0.85)', '#bde0fe', 'rgba(142, 202, 230, 0.7)');
   drawNameTag(ctx, 'Mẹ', 494, GROUND_Y - 28 - parentHop * 0.85, 'rgba(85, 30, 55, 0.85)', '#ffc8dd', 'rgba(255, 143, 171, 0.7)');
 
+  // Trao phong bì đỏ + hộp quà nhẹ nhàng cho bố mẹ
+  if (fs.phase === 'parents' && !fs.parentsGifted) {
+    const t = Math.min(1, fs.timer / 45);
+    const e = 1 - (1 - t) * (1 - t);
+    const arc = Math.sin(t * Math.PI) * 6;
+    drawSprite(ctx, SPRITES.redEnvelope, 438 + (462 - 438) * e, GROUND_Y - 14 + 2 * e - arc, 1.5);
+    drawSprite(ctx, SPRITES.gift, 442 + (476 - 442) * e, GROUND_Y - 12 + 2 * e - arc, 1.5);
+  } else if (fs.parentsGifted) {
+    drawSprite(ctx, SPRITES.redEnvelope, 462, GROUND_Y - 12, 1.5);
+    drawSprite(ctx, SPRITES.gift, 476, GROUND_Y - 10, 1.5);
+  }
+
   // Điểm 2: Xe VinFast VF5 màu trắng
   drawVF5Car(870);
 
@@ -5101,9 +5153,16 @@ function drawFuture2027Scene() {
   drawNameTag(ctx, STORY_CONFIG.girlName, fs.x + 10, GROUND_Y - 29 - stepBob, 'rgba(42, 16, 36, 0.85)', '#ffb3c6', 'rgba(255, 143, 171, 0.8)');
   drawNameTag(ctx, STORY_CONFIG.boyName, fs.x + 30, GROUND_Y - 41 - stepBob, 'rgba(22, 34, 62, 0.85)', '#ffd166', 'rgba(255, 209, 102, 0.8)');
 
-  // Các tờ 500K bay rào rào khi đổ tiền cho bố mẹ / mua xe VF5 / mua chung cư
+  // Các tờ 500K bay khi mua xe VF5 / mua chung cư
   for (const b of fs.bills) {
     drawSprite(ctx, SPRITES.coin, b.x, b.y, 1);
+  }
+  // Tim hồng bay lên khi biếu quà bố mẹ
+  for (const h of fs.hearts) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, h.life / 25));
+    drawSprite(ctx, SPRITES.heart, h.x, h.y, 1.1);
+    ctx.restore();
   }
   // Pháo giấy màu chúc mừng
   for (const c of fs.confetti) {
