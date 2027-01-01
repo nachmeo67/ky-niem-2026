@@ -1200,6 +1200,18 @@
       font-size: 14px;
       margin-bottom: 4px;
     }
+    #temp-test-wrap {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      left: auto;
+      align-items: flex-end;
+    }
+    #temp-test-toggle {
+      font-size: 10px;
+      padding: 3px 7px;
+      opacity: 0.65;
+    }
   }
 
   @media (hover: none) and (pointer: coarse) and (orientation: landscape), (max-height: 500px) {
@@ -1232,8 +1244,13 @@
       font-size: 12px;
     }
     #temp-test-wrap {
-      top: 40px;
-      left: max(10px, env(safe-area-inset-left));
+      top: 6px;
+      left: max(134px, calc(env(safe-area-inset-left) + 128px));
+    }
+    #temp-test-toggle {
+      font-size: 10px;
+      padding: 2px 7px;
+      opacity: 0.65;
     }
     #park-bar {
       top: 6px;
